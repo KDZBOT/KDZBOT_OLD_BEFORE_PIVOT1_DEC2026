@@ -37,4 +37,4 @@ requests-unixsocket==0.1.5
 scour==0.36
 six==1.14.0
 unidiff==0.5.4
-urllib3==1.25.8
+urllib3
