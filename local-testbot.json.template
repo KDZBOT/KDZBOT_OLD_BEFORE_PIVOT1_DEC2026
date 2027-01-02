@@ -1,0 +1,52 @@
+{
+    "connections": {
+      "irc": {
+        "ilitka": {
+             "irc_server_hostname": "127.0.0.1"
+            ,"port": 12400
+            ,"REALNAME": "!help github.com/KDZMEDIABOT testbot"
+            ,"IrcUserName": "testkdz"
+            ,"InitialBotNick": "testkdz"
+            ,"channelsProps": {
+                "#kdzbot": {"news_count": 0, "modes": {"compact": true}}
+            }
+            ,"password": "x"
+            ,"nickserv_password": null
+            ,"nickserv_account": null
+            ,"titleEnabled": false
+            ,"onlycmc": true
+            ,"enable_krako_translation": false
+            ,"enable_hextoip": false
+            ,"enable_price": false
+        }
+      }
+    }
+    ,"e2e_testbot": {
+      "channel": "#kdzbot"
+     ,"target_nick_prefix": "KDZBot"
+     ,"message": "!ai please reply with passcode123"
+     ,"reply_timeout_seconds": 300
+    }
+    ,"coinmarketcap_apikey": "REPLACE_ME"
+    ,"rapidapi_appkey": "REPLACE_ME"
+    ,"gnome1_rur_float": 0.0
+    ,"gnome_btc_transaction1_BTC_float": 0.0
+    ,"gnome_btc_amount2_BTC_float": 0.0
+    ,"master_secret": "REPLACE_ME"
+    ,"list_floodfree": []
+    ,"list_bot_not_work": []
+    ,"spglobal_hostid": "REPLACE_ME"
+    ,"websocket": {
+      "enabled": false
+     ,"url": "ws://localhost:8443/ws/bot"
+     ,"reconnect_delay": 5
+     ,"max_reconnect_attempts": 1
+     ,"heartbeat_interval": 30
+     ,"timeout_seconds": 60
+    }
+    ,"ai": {
+      "prompt_file": "KDZPROMPT.txt"
+     ,"timeout_seconds": 60
+     ,"max_response_length": 2000
+    }
+}
