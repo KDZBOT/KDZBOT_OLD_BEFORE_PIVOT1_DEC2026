@@ -102,6 +102,7 @@ env.bak
 .mypy_cache/
 
 local.json*
+local-testbot.json
 venv*
 nohup.out
 
