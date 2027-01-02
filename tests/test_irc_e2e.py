@@ -90,6 +90,10 @@ class TestIrcE2E(unittest.TestCase):
                     break
         finally:
             sel.close()
+            try:
+                proc.stdout.close()
+            except Exception:
+                pass
             if proc.poll() is None:
                 proc.terminate()
                 try:

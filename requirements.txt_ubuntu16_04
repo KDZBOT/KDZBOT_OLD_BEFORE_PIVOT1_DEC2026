@@ -12,7 +12,6 @@ lxml
 numpy
 oauth
 pandas
-Pillow
 pycrypto
 python-dateutil
 pytz==2021.1

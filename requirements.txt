@@ -7,7 +7,6 @@ async-timeout==4.0.2
 attrs==21.2.0
 Babel==2.9.1
 certifi==2021.10.8
-cffi==1.14.5
 chardet==3.0.4
 charset-normalizer==2.0.9
 cryptography==3.4.7
@@ -35,7 +34,6 @@ olefile==0.45.1
 pandas>=1.1.5
 pbr==5.4.4
 pexpect==4.2.1
-Pillow==8.3.0
 precis-i18n==1.0.0
 protobuf==3.0.0
 protonvpn-cli==2.2.2

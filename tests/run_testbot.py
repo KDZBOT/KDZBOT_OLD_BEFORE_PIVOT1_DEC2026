@@ -30,6 +30,8 @@ class E2ETestBot(IrcBich):
         self.e2e_nick_prefix = e2e.get('target_nick_prefix', 'KDZBot')
         self.e2e_message = e2e.get('message', '!ai please reply with passcode123')
         self._e2e_join_requested = False
+        self._e2e_joined = False
+        self._e2e_join_timer = None
         self._e2e_sent_to = set()
 
     async def get_line_async(self, client_socket):
@@ -52,8 +54,18 @@ class E2ETestBot(IrcBich):
         # Join the test channel as soon as registration completes.
         if len(parts) >= 2 and parts[1] == '001' and not self._e2e_join_requested:
             self._e2e_join_requested = True
-            print(f"E2E_JOIN_REQUEST channel={self.e2e_channel}", flush=True)
-            self.send(f'JOIN {self.e2e_channel}\r\n')
+            self._request_e2e_join()
+            return
+
+        # Some IRC servers reject JOIN until the client has been connected
+        # for a while (Err_TooFast / 421 "You must be connected for at least
+        # N seconds before you can use this command"). Retry later.
+        if len(parts) >= 4 and parts[1] == '421' and parts[3] == 'JOIN':
+            print(
+                f"E2E_JOIN_DEFERRED channel={self.e2e_channel}",
+                flush=True,
+            )
+            self._schedule_e2e_join_retry()
             return
 
         # NAMES reply: :server 353 nick = #channel :nick1 @nick2 ...
@@ -74,7 +86,17 @@ class E2ETestBot(IrcBich):
             join_channel = parts[2].lstrip(':')
             if join_channel.casefold() == self.e2e_channel.casefold():
                 nick = parts[0][1:].split('!', 1)[0]
-                self._maybe_send_to_nick(nick)
+                if nick.casefold() == (self.botName or '').casefold():
+                    self._e2e_joined = True
+                    if self._e2e_join_timer is not None:
+                        self._e2e_join_timer.cancel()
+                        self._e2e_join_timer = None
+                    print(
+                        f"E2E_JOINED channel={self.e2e_channel}",
+                        flush=True,
+                    )
+                else:
+                    self._maybe_send_to_nick(nick)
             return
 
         # Incoming PRIVMSG lines.
@@ -88,6 +110,26 @@ class E2ETestBot(IrcBich):
                 own_nick = (self.botName or '').casefold()
                 if target.casefold() == own_nick:
                     print(f"E2E_PRIVMSG_FROM {source_nick}: {message}", flush=True)
+
+    def _request_e2e_join(self):
+        if self._e2e_joined:
+            return
+        print(f"E2E_JOIN_REQUEST channel={self.e2e_channel}", flush=True)
+        self.send(f'JOIN {self.e2e_channel}\r\n')
+
+    def _schedule_e2e_join_retry(self):
+        if self._e2e_joined or self._e2e_join_timer is not None:
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return
+
+        def _retry():
+            self._e2e_join_timer = None
+            self._request_e2e_join()
+
+        self._e2e_join_timer = loop.call_later(10, _retry)
 
     def _maybe_send_to_nick(self, nick):
         if not nick:
